@@ -1,5 +1,7 @@
 # Traceability · 产品溯源系统
 
+**English** | [中文](#中文)
+
 > Batch-generate tamper-evident QR codes for physical products, then let a customer scan one and
 > see the product, the batch and whether that code was scanned before.
 > PHP 8 + MySQL, no framework — a small hand-rolled MVC with a Vue 3 admin SPA.
@@ -90,3 +92,37 @@ Consumer page: `http://127.0.0.1:8080/scan/index.html#<code>`.
   re-downloading a batch is cheap and does not regenerate codes.
 - **First scan is the signal.** `scan_count = 1` means this code has been seen exactly once; a
   jump to 5 on a sealed jar is the counterfeit signal the whole system exists to produce.
+
+---
+
+## 中文
+
+给小型生产者做的防伪溯源：批量生成带校验位的二维码，消费者扫码看产品、批次和这个码被扫过几次。
+PHP 8 + MySQL，不用框架——自己写的小 MVC 加一套 Vue 3 后台。
+
+**为什么做这个**：茶、油、蜂蜜这类小厂没法证明客人手里那瓶是自己出的。贴个二维码容易，做得
+**仿不了**不容易。顺序码（000001、000002）谁都能往后印一千个；纯随机但没校验，输错一位就显示
+"查不到"，客人会以为买到假货。
+
+这个系统的码里带校验位，由服务端密钥算出。打错或编造的码在进数据库之前就被拒掉，客人看到的是
+"码无效"，而不是"找不到"。
+
+**功能**：
+
+| 模块 | 行为 |
+|---|---|
+| 产品 | 名称、规格、分类、描述；批次挂在产品下 |
+| 批次生成 | 选产品、填批次号、填数量，服务端生成唯一码并渲染每张二维码 PNG |
+| 码格式 | `TR` + `YYMMDD` + 6 位随机 + 4 位校验，例如 `TR261205-AZHJSX-22d5` |
+| 完整性 | 校验位是对前缀做的摘要，`validateCode()` 不匹配就拒绝 |
+| 输出 | 整批打包 ZIP 下载，或导出 CSV 码表 |
+| 消费者扫码 | 首次扫码标记为正品，重复扫码显示被扫次数 |
+| 记录 | 每次扫码入库，后台出趋势 |
+| 权限 | 角色 + 细粒度权限（`products:create`、`qrcodes:export` 等），带操作日志 |
+
+**跑起来**：`composer install` → 导入 `database/init.sql` → 设环境变量 → `php -S 127.0.0.1:8080 -t public`。
+默认账号 `admin` / `password`，**装好第一件事就是改掉**；`CODE_SECRET_KEY` 必须在第一批码之前
+设定，换了密钥，之前印出去的码全部失效。
+
+截图是真的：本地起了一个独立 MySQL（3307）造了 3 个产品、3 个批次、100 个码，模拟了 12 次扫码，
+再用无头浏览器逐个页面截的。
