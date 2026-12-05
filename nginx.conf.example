@@ -1,0 +1,35 @@
+server {
+    listen 80;
+    server_name your-domain.com;
+    root /path/to/e:/php/qr/public;
+    index index.php index.html;
+
+    charset utf-8;
+
+    location /api/ {
+        try_files $uri $uri/ /api/index.php?$query_string;
+    }
+
+    location /scan/ {
+        try_files $uri $uri/ /scan/index.html;
+    }
+
+    location /admin/ {
+        try_files $uri $uri/ /admin/index.html;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass 127.0.0.1:9000;
+        fastcgi_index index.php;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+
+    location ~ /\.(?!well-known) {
+        deny all;
+    }
+
+    location /qrcodes/ {
+        internal;
+    }
+}

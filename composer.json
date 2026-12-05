@@ -1,0 +1,18 @@
+{
+    "name": "traceability/qr-system",
+    "description": "产品溯源系统",
+    "type": "project",
+    "require": {
+        "php": ">=7.4",
+        "endroid/qr-code": "4.8"
+    },
+    "autoload": {
+        "files": [
+            "app/Core/Database.php",
+            "app/Core/Router.php",
+            "app/Core/Response.php",
+            "app/Core/Request.php",
+            "app/Core/Auth.php"
+        ]
+    }
+}

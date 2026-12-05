@@ -1,0 +1,11 @@
+    location /api/ {
+        try_files $uri $uri/ /api/index.php?$query_string;
+    }
+
+    location /scan/ {
+        try_files $uri $uri/ /scan/index.html;
+    }
+
+    location /admin/ {
+        try_files $uri $uri/ /admin/index.html;
+    }

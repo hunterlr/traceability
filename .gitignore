@@ -1,0 +1,23 @@
+# 依赖（按需 composer install）
+/vendor/
+
+# 运行时生成的二维码图片
+/public/qrcodes/*
+!/public/qrcodes/.gitkeep
+
+# 系统文件
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 环境变量（不要把真实口令写进仓库）
+.env
+.env.local
+.env.*.local
